@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Many Hands, One Household | Smart Meters & Ethics Hub</title>
     <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <!-- Google Fonts: Inter & Playfair Display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2687,6 +2687,495 @@
                 copyTextToClipboard(text, "Greeting & motto copied!");
             });
         });
+    </script>
+    <!-- Elegant card renderer (overrides renderUnifiedCardCanvas) -->
+    <script>
+// =====================================================================
+// ELEGANT CARD RENDERER — overrides renderUnifiedCardCanvas
+// Paste inside a <script> tag right before </body>, AFTER the main script.
+// =====================================================================
+
+function elegantSpacedText(ctx, text, x, y, spacing) {
+    if ("letterSpacing" in ctx) {
+        ctx.letterSpacing = spacing + "px";
+        ctx.fillText(text, x + spacing / 2, y);
+        ctx.letterSpacing = "0px";
+    } else {
+        ctx.fillText(text, x, y);
+    }
+}
+
+function elegantCornerDiamond(ctx, x, y, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 7);
+    ctx.lineTo(x + 7, y);
+    ctx.lineTo(x, y + 7);
+    ctx.lineTo(x - 7, y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+
+
+// ---------- Festive helpers ----------
+let __elegantLogoCache = null;
+async function elegantLoadLogo() {
+    if (customLogoDataUrl) return loadSafeCanvasImage(customLogoDataUrl);
+    if (__elegantLogoCache) return __elegantLogoCache;
+    const names = ["logo.png", "logo.jpg", "logo.jpeg", "logo.webp", "logo.svg", "Logo.png", "Logo.jpg"];
+    for (const n of names) {
+        const img = await loadSafeCanvasImage(n);
+        if (img) { __elegantLogoCache = img; return img; }
+    }
+    return null;
+}
+
+function elegantLogoBadge(ctx, img, cx, cy, r) {
+    if (!img) { drawUniversityLogoBadge(ctx, null, cx, cy, r); return; }
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.4)";
+    ctx.shadowBlur = 16;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#d4af37";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r - 3, 0, Math.PI * 2);
+    ctx.clip();
+    const box = (r - 8) * 2;
+    const s = Math.min(box / img.width, box / img.height);
+    const w = img.width * s, h = img.height * s;
+    ctx.drawImage(img, cx - w / 2, cy - h / 2, w, h);
+    ctx.restore();
+}
+
+function elegantSparkle(ctx, x, y, r, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.quadraticCurveTo(x, y, x, y + r);
+    ctx.quadraticCurveTo(x, y, x - r, y);
+    ctx.quadraticCurveTo(x, y, x, y - r);
+    ctx.fill();
+    ctx.restore();
+}
+
+function elegantSnowflakes(ctx, W, H) {
+    ctx.save();
+    ctx.lineCap = "round";
+    for (let i = 0; i < 20; i++) {
+        const x = (Math.sin(i * 12.9898) * 0.5 + 0.5) * (W - 200) + 100;
+        const y = (Math.cos(i * 78.233) * 0.5 + 0.5) * (H - 300) + 150;
+        const r = 9 + (i % 4) * 5;
+        ctx.strokeStyle = `rgba(255,255,255,${0.14 + (i % 3) * 0.07})`;
+        ctx.lineWidth = 1.6;
+        for (let k = 0; k < 6; k++) {
+            const a = (k * Math.PI) / 3;
+            const ex = x + Math.cos(a) * r, ey = y + Math.sin(a) * r;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(ex, ey);
+            const bx = x + Math.cos(a) * r * 0.6, by = y + Math.sin(a) * r * 0.6;
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx + Math.cos(a + 0.8) * r * 0.35, by + Math.sin(a + 0.8) * r * 0.35);
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx + Math.cos(a - 0.8) * r * 0.35, by + Math.sin(a - 0.8) * r * 0.35);
+            ctx.stroke();
+        }
+    }
+    ctx.restore();
+}
+
+function elegantGarlands(ctx, W, theme) {
+    const swags = [
+        { p: [70, 70, 250, 160, 430, 70], ball: theme.berryTone || "#e11d48" },
+        { p: [W - 70, 70, W - 250, 160, W - 430, 70], ball: "#d4af37" }
+    ];
+    const bulbColors = ["#fff3c4", "#fb7185", "#34d399", "#fbbf24", "#7dd3fc"];
+    ctx.save();
+    swags.forEach((s) => {
+        const [x0, y0, cx0, cy0, x1, y1] = s.p;
+        ctx.strokeStyle = "rgba(212, 175, 55, 0.6)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.quadraticCurveTo(cx0, cy0, x1, y1);
+        ctx.stroke();
+
+        const pt = (t) => {
+            const u = 1 - t;
+            return [u * u * x0 + 2 * u * t * cx0 + t * t * x1, u * u * y0 + 2 * u * t * cy0 + t * t * y1];
+        };
+
+        for (let i = 1; i <= 8; i++) {
+            const [bx, by] = pt(i / 9);
+            const c = bulbColors[i % bulbColors.length];
+            const g = ctx.createRadialGradient(bx, by + 6, 1, bx, by + 6, 22);
+            g.addColorStop(0, c);
+            g.addColorStop(0.35, c.replace("#", "#") + "88");
+            g.addColorStop(1, "rgba(255,255,255,0)");
+            ctx.globalAlpha = 0.55;
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(bx, by + 6, 22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = c;
+            ctx.beginPath();
+            ctx.ellipse(bx, by + 8, 5, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#8a6d1d";
+            ctx.fillRect(bx - 3, by - 1, 6, 5);
+        }
+
+        // Hanging bauble from the middle of the swag
+        const [mx, my] = pt(0.5);
+        ctx.strokeStyle = "rgba(243, 226, 169, 0.7)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(mx, my);
+        ctx.lineTo(mx, my + 40);
+        ctx.stroke();
+        ctx.fillStyle = "#d4af37";
+        ctx.fillRect(mx - 5, my + 38, 10, 7);
+        const by2 = my + 62;
+        const bg = ctx.createRadialGradient(mx - 5, by2 - 6, 2, mx, by2, 18);
+        bg.addColorStop(0, "#ffffff");
+        bg.addColorStop(0.25, s.ball);
+        bg.addColorStop(1, "rgba(0,0,0,0.55)");
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.arc(mx, by2, 17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 243, 196, 0.8)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+    });
+    ctx.restore();
+}
+
+function elegantSantaHat(ctx, cx, cy, R) {
+    const a = -Math.PI / 4;
+    ctx.save();
+    ctx.translate(cx + Math.cos(a) * (R + 6), cy + Math.sin(a) * (R + 6));
+    ctx.rotate(a + Math.PI / 2);
+    ctx.scale(0.9, 0.9);
+    ctx.shadowColor = "rgba(0,0,0,0.35)";
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 4;
+    const body = ctx.createLinearGradient(-70, -120, 70, 0);
+    body.addColorStop(0, "#ef4444");
+    body.addColorStop(1, "#991b1b");
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.moveTo(-66, -8);
+    ctx.quadraticCurveTo(-62, -112, 28, -124);
+    ctx.quadraticCurveTo(78, -116, 84, -58);
+    ctx.lineTo(66, -8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = "#ffffff";
+    roundRect(ctx, -78, -22, 156, 30, 15);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(86, -52, 17, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
+async function renderUnifiedCardCanvas(onComplete, forceUntainted = false) {
+    if (!generatedCardData) return;
+
+    const canvas = document.getElementById("card-export-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const W = 1200;
+    const cx = W / 2;
+    const SERIF = '"Playfair Display", Georgia, serif';
+    const SANS = 'Inter, "Helvetica Neue", Arial, sans-serif';
+    const GOLD = "#d4af37";
+    const GOLD_LIGHT = "#f3e2a9";
+
+    const theme = cardThemeStyles[generatedCardData.themeKey] || cardThemeStyles["cozy-red"];
+    const activeLogoSrc = customLogoDataUrl || "logo.png";
+
+    // Make sure web fonts are ready before drawing on the canvas
+    try {
+        await Promise.all([
+            document.fonts.load('700 60px "Playfair Display"'),
+            document.fonts.load('italic 600 30px "Playfair Display"'),
+            document.fonts.load('600 20px Inter')
+        ]);
+    } catch (e) { /* fall back to Georgia */ }
+
+    // ---------- Measure text to compute card height ----------
+    const textW = 820;
+    const hasMotto = Boolean(generatedCardData.personalMotto);
+
+    ctx.font = `italic 600 31px ${SERIF}`;
+    const wishLines = getWrappedLines(ctx, generatedCardData.wishText, textW);
+    const wishLineH = 48;
+
+    ctx.font = `italic 600 27px ${SERIF}`;
+    const mottoLines = hasMotto ? getWrappedLines(ctx, generatedCardData.personalMotto, textW - 60) : [];
+    const mottoLineH = 42;
+
+    // ---------- Vertical layout ----------
+    const portraitCY = 560;
+    const portraitR = 175;
+    const nameY = portraitCY + portraitR + 120;       // baseline of name
+    const dividerY = nameY + 48;
+    const deptY = dividerY + 54;
+    const wishStartY = deptY + 120;
+    const wishEndY = wishStartY + (wishLines.length - 1) * wishLineH;
+    let contentEndY = wishEndY;
+    let mottoLabelY = 0;
+    let mottoStartY = 0;
+    if (hasMotto) {
+        mottoLabelY = wishEndY + 90;
+        mottoStartY = mottoLabelY + 52;
+        contentEndY = mottoStartY + (mottoLines.length - 1) * mottoLineH;
+    }
+    const H = Math.max(1500, contentEndY + 230);
+
+    canvas.width = W;
+    canvas.height = H;
+
+    // ---------- Load images ----------
+    const [logoImg, userPhotoImg] = await Promise.all([
+        forceUntainted && !customLogoDataUrl ? Promise.resolve(null) : elegantLoadLogo(),
+        generatedCardData.santaImgSrc ? loadSafeCanvasImage(generatedCardData.santaImgSrc) : Promise.resolve(null)
+    ]);
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    roundRect(ctx, 0, 0, W, H, 36);
+    ctx.clip();
+
+    // ---------- Background ----------
+    const bg = ctx.createLinearGradient(0, 0, W * 0.6, H);
+    bg.addColorStop(0, theme.canvasBg[0]);
+    bg.addColorStop(0.55, theme.canvasBg[1]);
+    bg.addColorStop(1, theme.canvasBg[2]);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const glow = ctx.createRadialGradient(cx, portraitCY, 40, cx, portraitCY, 620);
+    glow.addColorStop(0, "rgba(243, 226, 169, 0.18)");
+    glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // Very subtle snow dust
+    for (let i = 0; i < 46; i++) {
+        const sx = (Math.sin(i * 91.7) * 0.5 + 0.5) * (W - 160) + 80;
+        const sy = (Math.cos(i * 47.3) * 0.5 + 0.5) * (H - 200) + 100;
+        ctx.fillStyle = `rgba(255, 255, 255, ${i % 3 === 0 ? 0.32 : 0.16})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, (i % 3) + 1.2, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    elegantSnowflakes(ctx, W, H);
+
+    // ---------- Thin double gold border ----------
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 2.5;
+    roundRect(ctx, 44, 44, W - 88, H - 88, 22);
+    ctx.stroke();
+
+    ctx.strokeStyle = "rgba(243, 226, 169, 0.35)";
+    ctx.lineWidth = 1;
+    roundRect(ctx, 58, 58, W - 116, H - 116, 14);
+    ctx.stroke();
+
+    elegantCornerDiamond(ctx, 44, 44, GOLD);
+    elegantCornerDiamond(ctx, W - 44, 44, GOLD);
+    elegantCornerDiamond(ctx, 44, H - 44, GOLD);
+    elegantCornerDiamond(ctx, W - 44, H - 44, GOLD);
+
+    // ---------- Festive decorations ----------
+    elegantGarlands(ctx, W, theme);
+    drawPineCornerBough(ctx, 70, H - 70, 1, -1, theme.pineTone, theme.berryTone);
+    drawPineCornerBough(ctx, W - 70, H - 70, -1, -1, theme.pineTone, theme.berryTone);
+
+    // ---------- Header ----------
+    elegantLogoBadge(ctx, logoImg, cx, 150, 46);
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = `600 22px ${SANS}`;
+    elegantSpacedText(ctx, "POLITECNICO DI MILANO", cx, 250, 7);
+
+    ctx.fillStyle = GOLD_LIGHT;
+    ctx.font = `italic 600 24px ${SERIF}`;
+    ctx.fillText("Merry Christmas & Happy New Year", cx, 292);
+
+    // ---------- Circular portrait ----------
+    const halo = ctx.createRadialGradient(cx, portraitCY, portraitR, cx, portraitCY, portraitR + 90);
+    halo.addColorStop(0, "rgba(243, 226, 169, 0.35)");
+    halo.addColorStop(1, "rgba(243, 226, 169, 0)");
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, portraitCY, portraitR + 90, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outer hairline ring
+    ctx.strokeStyle = "rgba(243, 226, 169, 0.45)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, portraitCY, portraitR + 28, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Gold ring
+    const ring = ctx.createLinearGradient(cx - portraitR, portraitCY - portraitR, cx + portraitR, portraitCY + portraitR);
+    ring.addColorStop(0, "#fff3c4");
+    ring.addColorStop(0.5, GOLD);
+    ring.addColorStop(1, "#fff3c4");
+    ctx.strokeStyle = ring;
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.arc(cx, portraitCY, portraitR + 10, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, portraitCY, portraitR, 0, Math.PI * 2);
+    ctx.clip();
+    const boxX = cx - portraitR;
+    const boxY = portraitCY - portraitR;
+    const boxS = portraitR * 2;
+    if (userPhotoImg) {
+        const ratio = userPhotoImg.width / userPhotoImg.height;
+        let dw = boxS, dh = boxS, ox = boxX, oy = boxY;
+        if (ratio > 1) {
+            dw = boxS * ratio;
+            ox = boxX - (dw - boxS) / 2;
+        } else {
+            dh = boxS / ratio;
+            oy = boxY - (dh - boxS) * 0.25;
+        }
+        ctx.drawImage(userPhotoImg, ox, oy, dw, dh);
+    } else {
+        drawVectorSantaAvatar(ctx, boxX, boxY, boxS, boxS, generatedCardData.gender);
+    }
+    ctx.restore();
+
+    elegantSantaHat(ctx, cx, portraitCY, portraitR + 10);
+    elegantSparkle(ctx, cx - 255, portraitCY - 120, 15, "#fff3c4");
+    elegantSparkle(ctx, cx + 262, portraitCY + 90, 12, "#fff3c4");
+    elegantSparkle(ctx, cx - 225, portraitCY + 170, 9, "#f3e2a9");
+    elegantSparkle(ctx, cx + 215, portraitCY - 215, 10, "#f3e2a9");
+
+    // ---------- Name & department ----------
+    ctx.textAlign = "center";
+    let nameSize = 64;
+    ctx.font = `700 ${nameSize}px ${SERIF}`;
+    while (ctx.measureText(generatedCardData.name).width > 880 && nameSize > 34) {
+        nameSize -= 2;
+        ctx.font = `700 ${nameSize}px ${SERIF}`;
+    }
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 3;
+    ctx.fillText(generatedCardData.name, cx, nameY);
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    drawOrnamentalDivider(ctx, cx, dividerY, 420, "rgba(212, 175, 55, 0.8)");
+
+    ctx.fillStyle = GOLD_LIGHT;
+    ctx.font = `600 20px ${SANS}`;
+    elegantSpacedText(ctx, generatedCardData.dept.toUpperCase(), cx, deptY, 6);
+
+    // ---------- Greeting ----------
+    ctx.fillStyle = "rgba(212, 175, 55, 0.55)";
+    ctx.font = `700 90px ${SERIF}`;
+    ctx.fillText("“", cx, wishStartY - 34);
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+    ctx.font = `italic 600 31px ${SERIF}`;
+    wishLines.forEach((line, i) => {
+        ctx.fillText(line, cx, wishStartY + 20 + i * wishLineH);
+    });
+
+    // ---------- Personal motto (optional) ----------
+    if (hasMotto) {
+        const ruleY = mottoLabelY - 40;
+        ctx.strokeStyle = "rgba(243, 226, 169, 0.35)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx - 80, ruleY + 20);
+        ctx.lineTo(cx + 80, ruleY + 20);
+        ctx.stroke();
+
+        ctx.fillStyle = GOLD;
+        ctx.font = `600 14px ${SANS}`;
+        elegantSpacedText(ctx, "PERSONAL MOTTO", cx, mottoLabelY + 20, 6);
+
+        ctx.fillStyle = theme.secondaryAccent || GOLD_LIGHT;
+        ctx.font = `italic 600 27px ${SERIF}`;
+        mottoLines.forEach((line, i) => {
+            const isArabic = /[\u0600-\u06FF]/.test(line);
+            ctx.save();
+            ctx.direction = isArabic ? "rtl" : "ltr";
+            ctx.fillText(line, cx, mottoStartY + 20 + i * mottoLineH);
+            ctx.restore();
+        });
+    }
+
+    // ---------- Footer ----------
+    ctx.strokeStyle = "rgba(243, 226, 169, 0.3)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(180, H - 140);
+    ctx.lineTo(W - 180, H - 140);
+    ctx.stroke();
+
+    ctx.fillStyle = GOLD_LIGHT;
+    ctx.font = `600 17px ${SANS}`;
+    elegantSpacedText(ctx, "BUONE FESTE  ·  MILANO 2027", cx, H - 98, 7);
+
+    ctx.restore();
+
+    // ---------- Sync preview & export state (same logic as original) ----------
+    const previewImgEl = document.getElementById("live-card-preview-img");
+    const localHelperEl = document.getElementById("local-file-helper");
+
+    try {
+        latestCardDataUrl = canvas.toDataURL("image/png", 1.0);
+        isCanvasTaintedByLocalFile = false;
+
+        if (previewImgEl) {
+            previewImgEl.src = latestCardDataUrl;
+            previewImgEl.classList.remove("hidden");
+        }
+        canvas.classList.add("hidden");
+        if (localHelperEl) localHelperEl.classList.add("hidden");
+    } catch (err) {
+        latestCardDataUrl = null;
+        isCanvasTaintedByLocalFile = true;
+
+        if (previewImgEl) previewImgEl.classList.add("hidden");
+        canvas.classList.remove("hidden");
+        if (localHelperEl) localHelperEl.classList.remove("hidden");
+    }
+
+    if (typeof onComplete === "function") onComplete();
+}
+
     </script>
 </body>
 </html>
